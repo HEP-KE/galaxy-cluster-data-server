@@ -3,7 +3,7 @@ requires = ["setuptools>=69", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "clusters-mcp-server"
+name = "galaxy-cluster-data-server"
 version = "0.1.0"
 description = "MCP server for galaxy-cluster catalogues (Planck PSZ2, SPT-SZ/SPTpol/SPT-3G, ACT DR6, eROSITA eRASS1): harmonised fetch, M500-z and sky plots, crossmatch, mass calibration, LCDM count predictions"
 readme = "README.md"
@@ -27,6 +27,8 @@ dev = ["pytest", "anyio", "ruff", "colossus"]  # colossus: cross-check of the HM
 name = "Galaxy Cluster Catalogs MCP Server"
 skill_prefix = "clusters"
 port = 8014
+hpc = true
+tags = ["data", "cosmology"]
 instructions_file = "mcp_server/INSTRUCTIONS.md"
 tool_modules = [
     "tools.meta",
@@ -43,7 +45,10 @@ include = ["mcp_server*", "tools*"]
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
-markers = ["network: needs internet (deselect with -m 'not network')"]
+markers = [
+    "network: needs internet (deselect with -m 'not network')",
+    "slow: takes more than ~30 s (deselect with -m 'not slow')",
+]
 
 [tool.ruff]
 line-length = 120

@@ -2,7 +2,7 @@
 
 Small public FITS catalogues bundled so the tour works offline (total ~0.45 MB).
 `tools.common.fetch_file` uses these copies first; everything else downloads on
-first use into `~/.cache/cosmo-mcp/clusters-mcp-server/` (or `$COSMO_MCP_DATA`).
+first use into `~/.cache/cosmo-mcp/galaxy-cluster-data-server/` (or `$COSMO_MCP_DATA`).
 
 | file | source URL | citation |
 |---|---|---|

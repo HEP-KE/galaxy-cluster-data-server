@@ -1,4 +1,7 @@
-# clusters-mcp-server
+# galaxy-cluster-data-server
+
+[![CI](https://github.com/HEP-KE/galaxy-cluster-data-server/actions/workflows/ci.yml/badge.svg)](https://github.com/HEP-KE/galaxy-cluster-data-server/actions/workflows/ci.yml)
+`data` `cosmology` `HPC`  ·  part of the [HEP-KE MCP server library](https://hep-ke.github.io/hep-servers/)
 
 MCP server for public galaxy-cluster catalogues: SZ (Planck, SPT, ACT), X-ray (eROSITA) and optical (DES Y6 WaZP).
 It harmonises each catalogue to one schema and gives selection functions, SPT weak-lensing profiles and LCDM count predictions.
@@ -10,6 +13,12 @@ Part of the cosmo data MCP server family (sn · galaxy-surveys · cmb-data · we
 
 | | |
 |---|---|
+| Category | data |
+| Domain | cosmology |
+| HPC dispatch | yes (IRI + Globus via hep-genesis) |
+| Skill prefix | `clusters` (`list_clusters_skills`, `load_clusters_skill`) |
+| Default port | `8014` (streamable-http) |
+| Hosted endpoint | none |
 | Surveys | Planck PSZ2, SPT-SZ 2500d, SPTpol 100d, SPT-ECS, SPT-3G Main 5yr, ACT DR6, eROSITA eRASS1 (primary + cosmology), DES Y6 WaZP |
 | Tools | 22 (5 catalog, 9 summary statistic, 0 published result, 4 meta, 4 dispatch) |
 | Skills | 6 (`skills/`) |
@@ -39,7 +48,7 @@ Part of the cosmo data MCP server family (sn · galaxy-surveys · cmb-data · we
 
 ### Where the data comes from
 - Bundled: four small FITS catalogues in `data/` (PSZ2, SPT-SZ, SPTpol 100d, SPT-ECS), 0.44 MB. The tour works offline with these.
-- Download: other catalogues are fetched once over HTTPS and cached in `~/.cache/cosmo-mcp/clusters-mcp-server/` (override with `$COSMO_MCP_DATA`). URLs were verified on 2026-11-04 (WaZP on 2026-11-12).
+- Download: other catalogues are fetched once over HTTPS and cached in `~/.cache/cosmo-mcp/galaxy-cluster-data-server/` (override with `$COSMO_MCP_DATA`). URLs were verified on 2026-11-04 (WaZP on 2026-11-12).
 - Planck completeness uses an HTTP range request for the tail HDUs only. ACT selection tables are extracted while streaming the 7.4 GB nemo tarball; nothing else is kept.
 - WaZP footprint: `compute_wazp_footprint_area` uses an area(z) table in the registry by default. With `use_footprint_file=True` it downloads the 540 MB map once and caches a small `_zmaxhist.npz`.
 - No tool queries a live database. Pre-fetch by calling `fetch_cluster_catalog` once per dataset.
@@ -145,11 +154,59 @@ None. The published constraints (Planck 2015 XXIV, Bocquet+19, Bocquet+24, Ghira
 ## Install and run
 
 ```bash
-python -m venv .venv && .venv/bin/pip install -e ".[dev]"
-.venv/bin/python -m mcp_server                 # stdio (or ./run_server.sh)
-.venv/bin/python -m mcp_server --transport streamable-http --port 8014
-MPLBACKEND=Agg .venv/bin/python -m pytest -q    # tests (network tests: -m network)
+git clone https://github.com/HEP-KE/galaxy-cluster-data-server.git && cd galaxy-cluster-data-server
+uv sync                                  # creates this server's own .venv from uv.lock
+./run_server.sh                          # stdio (what agent clients launch)
+./run_server.sh --transport streamable-http --port 8014   # URL endpoint at http://127.0.0.1:8014/mcp
 ```
+
+Without uv: `python -m venv .venv && .venv/bin/pip install -e ".[dev]"`, then `./run_server.sh` as above.
+
+## Connect a client
+
+Claude Code (from the repo directory, `.mcp.json` is picked up automatically):
+
+```bash
+claude mcp add clusters -- /path/to/galaxy-cluster-data-server/run_server.sh
+```
+
+Claude Desktop, Codex, ChatGPT, Antigravity and hep-genesis-agent: see
+[the library site](https://hep-ke.github.io/hep-servers/#connect).
+
+## Run on HPC
+
+Heavy tools can run on ALCF Polaris or NERSC Perlmutter through the hep-genesis IRI engine
+(job submission via IRI, staging via Globus). The server holds no credentials, project or
+workdir and never writes batch scripts or opens SSH sessions. Results are identical to a local run.
+
+| kernel | used by | duration hint (s) |
+|---|---|---|
+| `lcdm.kernels.predict_counts` | `predict_cluster_counts_lcdm` | 900 |
+
+- **Client-side (hosted servers, recommended).** `export_dispatch_pack` returns the kernels
+  (`tools/*/kernels.py`, pure numpy/scipy) with a manifest (`function`, `args_shape`, `pip_deps`,
+  `duration_hint_s`, `returns`); the client's hep-genesis harness runs them on its own facility account.
+- **Server-side (server on your own machine).** Install the hep-genesis backend
+  (`pip install -e <hep-genesis-agent>/backend[iri]`), check `auth_status`, then
+  `set_dispatch("polaris" | "perlmutter")`; heavy tools now run each call as one facility job and report
+  `computed_on`. `get_dispatch` shows the current site; `set_dispatch("local")` undoes it.
+
+The `hpc-dispatch-handoff` skill (`load_clusters_skill("hpc-dispatch-handoff")`) walks through both modes,
+for example to predict N(z) over a fine cosmology grid with `predict_cluster_counts_lcdm`.
+
+## Development and tests
+
+```bash
+uv sync --extra dev
+uv run ruff check .
+uv run pytest -m "not network and not slow"   # contract + science tests (what CI runs)
+uv run pytest -m network                       # tests that download public data
+uv run python tests/smoke_server.py            # live stdio server: lists tools and prompts
+```
+
+The generic files (`mcp_server/`, `tools/meta/`, `tests/test_contract.py`,
+`tests/smoke_server.py`, CI) come from the HEP-KE MCP server standard; do not
+edit them per server. Family data conventions: [docs/CONVENTIONS.md](docs/CONVENTIONS.md).
 
 ## Limitations
 
@@ -161,7 +218,7 @@ MPLBACKEND=Agg .venv/bin/python -m pytest -q    # tests (network tests: -m netwo
 - WL profiles exist only for SPT-SZ Megacam. The 13 HST clusters in the release are not exposed by a tool.
 - The `kbin` column of the Megacam profiles is undocumented and unused by the release's `lensing.py`. Do not rescale g_t with it.
 
-## Citation
+## Citation and license
 
 - Planck PSZ2: Planck Collaboration 2016, A&A 594, A27 (arXiv:1502.01598).
 - SPT-SZ 2500d: Bleem et al. 2015, ApJS 216, 27; Bocquet et al. 2019, ApJ 878, 55 (arXiv:1812.01679).
@@ -173,3 +230,5 @@ MPLBACKEND=Agg .venv/bin/python -m pytest -q    # tests (network tests: -m netwo
 - eRASS1: Bulbul et al. 2024, A&A 685, A106; Ghirardini et al. 2024, A&A 689, A298.
 - DES Y6 WaZP: Benoist et al. 2025 (arXiv:2507.05360); Aguena et al. 2021, MNRAS 502, 4435.
 - Halo mass function: Tinker et al. 2008, ApJ 688, 709; Eisenstein & Hu 1998, ApJ 496, 605.
+
+License: MIT (see [LICENSE](LICENSE)).
