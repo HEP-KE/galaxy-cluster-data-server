@@ -1,7 +1,7 @@
-# clusters-mcp-server
+# galaxy-cluster-data-server
 
-[![CI](https://github.com/HEP-KE/clusters-mcp-server/actions/workflows/ci.yml/badge.svg)](https://github.com/HEP-KE/clusters-mcp-server/actions/workflows/ci.yml)
-`data` `cosmology` `HPC`  ·  part of the [HEP-KE MCP server library](https://hep-ke.github.io/hep-mcp-servers/)
+[![CI](https://github.com/HEP-KE/galaxy-cluster-data-server/actions/workflows/ci.yml/badge.svg)](https://github.com/HEP-KE/galaxy-cluster-data-server/actions/workflows/ci.yml)
+`data` `cosmology` `HPC`  ·  part of the [HEP-KE MCP server library](https://hep-ke.github.io/hep-servers/)
 
 MCP server for public galaxy-cluster catalogues: SZ (Planck, SPT, ACT), X-ray (eROSITA) and optical (DES Y6 WaZP).
 It harmonises each catalogue to one schema and gives selection functions, SPT weak-lensing profiles and LCDM count predictions.
@@ -48,7 +48,7 @@ Part of the cosmo data MCP server family (sn · galaxy-surveys · cmb-data · we
 
 ### Where the data comes from
 - Bundled: four small FITS catalogues in `data/` (PSZ2, SPT-SZ, SPTpol 100d, SPT-ECS), 0.44 MB. The tour works offline with these.
-- Download: other catalogues are fetched once over HTTPS and cached in `~/.cache/cosmo-mcp/clusters-mcp-server/` (override with `$COSMO_MCP_DATA`). URLs were verified on 2026-11-04 (WaZP on 2026-11-12).
+- Download: other catalogues are fetched once over HTTPS and cached in `~/.cache/cosmo-mcp/galaxy-cluster-data-server/` (override with `$COSMO_MCP_DATA`). URLs were verified on 2026-11-04 (WaZP on 2026-11-12).
 - Planck completeness uses an HTTP range request for the tail HDUs only. ACT selection tables are extracted while streaming the 7.4 GB nemo tarball; nothing else is kept.
 - WaZP footprint: `compute_wazp_footprint_area` uses an area(z) table in the registry by default. With `use_footprint_file=True` it downloads the 540 MB map once and caches a small `_zmaxhist.npz`.
 - No tool queries a live database. Pre-fetch by calling `fetch_cluster_catalog` once per dataset.
@@ -154,7 +154,7 @@ None. The published constraints (Planck 2015 XXIV, Bocquet+19, Bocquet+24, Ghira
 ## Install and run
 
 ```bash
-git clone https://github.com/HEP-KE/clusters-mcp-server.git && cd clusters-mcp-server
+git clone https://github.com/HEP-KE/galaxy-cluster-data-server.git && cd galaxy-cluster-data-server
 uv sync                                  # creates this server's own .venv from uv.lock
 ./run_server.sh                          # stdio (what agent clients launch)
 ./run_server.sh --transport streamable-http --port 8014   # URL endpoint at http://127.0.0.1:8014/mcp
@@ -167,11 +167,11 @@ Without uv: `python -m venv .venv && .venv/bin/pip install -e ".[dev]"`, then `.
 Claude Code (from the repo directory, `.mcp.json` is picked up automatically):
 
 ```bash
-claude mcp add clusters -- /path/to/clusters-mcp-server/run_server.sh
+claude mcp add clusters -- /path/to/galaxy-cluster-data-server/run_server.sh
 ```
 
 Claude Desktop, Codex, ChatGPT, Antigravity and hep-genesis-agent: see
-[the library site](https://hep-ke.github.io/hep-mcp-servers/#connect).
+[the library site](https://hep-ke.github.io/hep-servers/#connect).
 
 ## Run on HPC
 
