@@ -27,6 +27,8 @@ dev = ["pytest", "anyio", "ruff", "colossus"]  # colossus: cross-check of the HM
 name = "Galaxy Cluster Catalogs MCP Server"
 skill_prefix = "clusters"
 port = 8014
+hpc = true
+tags = ["data", "cosmology"]
 instructions_file = "mcp_server/INSTRUCTIONS.md"
 tool_modules = [
     "tools.meta",
@@ -43,7 +45,10 @@ include = ["mcp_server*", "tools*"]
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
-markers = ["network: needs internet (deselect with -m 'not network')"]
+markers = [
+    "network: needs internet (deselect with -m 'not network')",
+    "slow: takes more than ~30 s (deselect with -m 'not slow')",
+]
 
 [tool.ruff]
 line-length = 120
