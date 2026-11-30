@@ -1,6 +1,6 @@
 # clusters-mcp-server
 
-[![CI](https://github.com/nesar-ai-assistant/clusters-mcp-server/actions/workflows/ci.yml/badge.svg)](https://github.com/nesar-ai-assistant/clusters-mcp-server/actions/workflows/ci.yml)
+[![CI](https://github.com/HEP-KE/clusters-mcp-server/actions/workflows/ci.yml/badge.svg)](https://github.com/HEP-KE/clusters-mcp-server/actions/workflows/ci.yml)
 `data` `cosmology` `HPC`  ·  part of the [HEP-KE MCP server library](https://hep-ke.github.io/hep-mcp-servers/)
 
 MCP server for public galaxy-cluster catalogues: SZ (Planck, SPT, ACT), X-ray (eROSITA) and optical (DES Y6 WaZP).
@@ -154,7 +154,7 @@ None. The published constraints (Planck 2015 XXIV, Bocquet+19, Bocquet+24, Ghira
 ## Install and run
 
 ```bash
-git clone https://github.com/nesar-ai-assistant/clusters-mcp-server.git && cd clusters-mcp-server
+git clone https://github.com/HEP-KE/clusters-mcp-server.git && cd clusters-mcp-server
 uv sync                                  # creates this server's own .venv from uv.lock
 ./run_server.sh                          # stdio (what agent clients launch)
 ./run_server.sh --transport streamable-http --port 8014   # URL endpoint at http://127.0.0.1:8014/mcp
